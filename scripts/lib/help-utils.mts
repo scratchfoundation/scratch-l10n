@@ -16,6 +16,7 @@ import FreshdeskApi, {
   FreshdeskFolder,
   logAuthenticatedAgent,
 } from './freshdesk-api.mts'
+import { UNSYNCED_FOLDER_IDS } from './help-exclusions.mts'
 import { loadBaseline, saveBaseline, SyncBaseline } from './sync-baseline.mts'
 import {
   TransifexStringKeyValueJson,
@@ -513,15 +514,6 @@ export const getValidFreshdeskIds = async () => {
   )
   return { validCategoryIds, validFolderIds }
 }
-
-/**
- * Freshdesk folders whose article translations are deliberately not written to Freshdesk, even when they're
- * translated in Transifex. Their articles are still pushed to Transifex as source.
- *
- * - 4000040867 "Legal Documents" (Terms of Service, Privacy Policy, and the like): we don't publish
- *   translations of legal documents for now. This decision may be revisited.
- */
-const UNSYNCED_FOLDER_IDS = new Set([4000040867])
 
 /**
  * Keep only the article resources whose translations should be written to Freshdesk: the folder must still
