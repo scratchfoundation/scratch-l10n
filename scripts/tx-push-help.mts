@@ -9,6 +9,7 @@ import FreshdeskApi, {
   FreshdeskFolder,
   logAuthenticatedAgent,
 } from './lib/freshdesk-api.mts'
+import { UNSYNCED_FOLDER_IDS } from './lib/help-exclusions.mts'
 import {
   TransifexStringsKeyValueJson,
   TransifexStringsStructuredJson,
@@ -216,10 +217,21 @@ const saveArticles = async (folder: FreshdeskFolder) => {
 }
 
 /**
- * @param folders - Array of folders containing articles to be saved
+ * @param folders - Array of folders containing articles to be saved; folders in {@link UNSYNCED_FOLDER_IDS}
+ * are skipped, which leaves any Transifex resource they already have as it is
  */
 const saveArticleFolders = async (folders: FreshdeskFolder[]) => {
-  await Promise.all(folders.map((folder) => saveArticles(folder)))
+  const foldersToPush = folders.filter((folder) => {
+    if (folder.id != null && UNSYNCED_FOLDER_IDS.has(folder.id)) {
+      // Intentional, so log it rather than recording a failure.
+      console.log(
+        `Not pushing ${folder.name} articles to Transifex: this folder is excluded from translation.`,
+      )
+      return false
+    }
+    return true
+  })
+  await Promise.all(foldersToPush.map((folder) => saveArticles(folder)))
 }
 
 const syncSources = async () => {
